@@ -1,0 +1,39 @@
+that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: LoggingAPI
+  description: A simple webapp API for logging functionality.
+  version: 1.0.11
+paths:
+  /log:
+    post:
+      summary: Log a message
+      description: Log a message to the server.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+              example:
+                message: "This is a log message"
+      responses:
+        '200':
+          description: Log message successful
+  /logs:
+    get:
+      summary: Retrieve logs
+      description: Retrieve all logged messages.
+      responses:
+        '200':
+          description: Logs retrieved successfully
+          content:
+            text/plain:
+              schema:
+                type: string
+```

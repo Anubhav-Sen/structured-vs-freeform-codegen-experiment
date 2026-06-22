@@ -1,0 +1,3 @@
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.
+---
+Boot fix: import response classes from fastapi.responses, for example "from fastapi.responses import PlainTextResponse, HTMLResponse, Response", and do not access them through the FastAPI class. Writing FastAPI.responses.PlainTextResponse (or reaching them via the app object) raises "AttributeError: type object 'FastAPI' has no attribute 'responses'" at import.

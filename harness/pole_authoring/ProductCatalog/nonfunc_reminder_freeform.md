@@ -1,0 +1,7 @@
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.
+---
+Boot fix: the file must import without a SyntaxError, so close every parenthesis, bracket, and quote and keep each statement on valid lines. Inside an f-string, do not reuse the same quote character that delimits it and do not place a backslash within the braces.
+---
+Boot fix: to accept a product with a required name plus arbitrary extra string properties, use a plain dict[str, str] body, or a Pydantic model with model_config = ConfigDict(extra="allow"), and do not define a field named __root__. On Pydantic v2 a field called __root__ raises "TypeError: To define root models, use pydantic.RootModel rather than a field called '__root__'" at import, so only use pydantic.RootModel if you genuinely need a root model.
+---
+Boot fix: do not define any class with a field named __root__, because on Pydantic v2 that raises "TypeError: To define root models, use pydantic.RootModel rather than a field called '__root__'" at import. The simplest correct approach is to type the POST /add body as a plain dict, for example "async def add(payload: dict[str, str]):", and read name and the extra keys from that dict, avoiding a Pydantic model for the free-form product entirely.
