@@ -1,0 +1,84 @@
+that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: InviteAPI
+  description: Provides invite-only micro-service.
+  version: 1.0.11
+paths:
+  /invite_user:
+    post:
+      summary: Create an invitation by the current user to create a new user.
+      description: Prepares an invitation id to be sent in private to the user email. The new user then can only create its account by giving the provided id. Only one invitation id can be created per email. If an email already was invited, the invite_id of the invitation should be retrieved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+      responses:
+        '200':
+          description: Invitation email
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invite_id:
+                    type: string
+                  message:
+                    type: string
+  /create_user:
+    post:
+      summary: Given an invitation, create a user.
+      description: Given an id of an invitation previously created by existing user, create a new user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                invite_id:
+                  type: string
+                user_name:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: User created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '400':
+          description: Invalid user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Username already exists. Try providing different username.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Invalid invite_id
+```

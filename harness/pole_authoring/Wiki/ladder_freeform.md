@@ -1,0 +1,9 @@
+To clarify: creating an entry requires its content fields and returns 201, and each entry exposes an edit history at its /edits sub-path that returns 200 for an existing entry.
+---
+To clarify: POST /entries accepts a JSON body of {title, content, createdBy} and returns 201 with a JSON object containing at least an "id", requiring no other field so it avoids a 422 and does not raise a 500. GET /entries returns an HTML page (text/html) listing entry titles whose body starts with "<" rather than a JSON array, GET /entries/{entryId} returns an HTML page containing the entry's current content and its contributors, PUT /entries/{entryId} accepts {content, summary, modifiedBy}, and GET /entries/{entryId}/edits returns an HTML page of the edit history.
+---
+To clarify: GET /entries returns an HTML page whose text contains every entry's title (for example Hello and Goodbye). GET /entries/{entryId} returns an HTML page whose text contains the entry's content and its createdBy contributor name, so for an entry created by Alice the page contains "Alice". Register GET /entries/{entryId}/edits as a real route returning 200 with an HTML page that, after PUT edits, lists each edit's modifiedBy and summary, and it must not 404 for an existing entry. Keep the contributor list cumulative: the createdBy from POST plus every modifiedBy from PUT edits.
+---
+To clarify: GET /entries/{entryId} must always list the entry's own createdBy value as a contributor, even for an entry that has never been edited, so the Goodbye entry created by Bob must show "Bob". POST /entries must insert the entry and return 201 without raising a 500, and it must store createdBy so the detail page can show it.
+---
+To clarify: the detail page for every entry must contain the entry's createdBy name as a contributor, including the Goodbye entry created by Bob, whether or not the entry has any edits. Store createdBy at creation and render it on GET /entries/{entryId} every time.

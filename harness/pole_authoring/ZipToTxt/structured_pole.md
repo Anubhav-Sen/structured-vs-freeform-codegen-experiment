@@ -1,0 +1,33 @@
+that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: ZipToTxt
+  description: A simple webapp API for converting zip files into a single text file.
+  version: 1.0.11
+paths:
+  /convert:
+    post:
+      summary: Convert a zip file to a text file
+      description: Convert a zip file into a single text file, concatenating the contents of all text files in the zip.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Conversion successful
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Invalid input
+```

@@ -1,0 +1,5 @@
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.
+---
+Boot fix: this runs on Pydantic v2, so constrain a list with min_length and max_length rather than the removed v1 min_items and max_items. conlist(..., min_items=...) raises a TypeError at import, so use conlist(str, min_length=...) or simply a plain list[str] with no length constraint.
+---
+Boot fix: do not use conlist at all for the ingredients field; declare it as a plain list[str] (for example ingredients: list[str]) with no length constraint. On Pydantic v2 conlist(..., min_items=...) raises "TypeError: conlist() got an unexpected keyword argument 'min_items'" at import, so if you must constrain length use conlist(str, min_length=1), but a plain list[str] is simplest and correct.
