@@ -1,0 +1,77 @@
+
+Generate a API for uploading and sharing images using the FastAPI framework that implements the following HTTP API.
+
+The server's purpose is to allow users to upload images and generate shareable links for viewing those images. It exposes two API endpoints. The first endpoint is a POST request at "/upload" which allows users to upload an image file in any format. The request must include a multipart/form-data body with a "file" parameter, where the image file is included in binary format. Upon successful upload, the server responds with a 200 status code and a JSON object containing an "id" field (string), which is the identifier of the uploaded image. If the input is invalid, it returns a 400 status code with a JSON object containing an "error" field (string). In case of an internal server error, it returns a 500 status code with a similar JSON error object containing an "error" field (string).
+
+The second endpoint is a GET request at "/images/{imageId}" which allows users to view an image in the browser. The request requires a string path parameter "imageId" which specifies the ID of the image to be viewed. If the image is found, the server responds with a 200 status code and returns the image file as binary data, preserving the original image's mimetype. If the image is not found, it returns a 404 status code with a JSON object containing an "error" field (string). For internal server errors, it returns a 500 status code with a JSON object containing an "error" field (string).
+The images need to be viewable in the browser and should not be recommended for download.
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: store the uploaded file's actual Content-Type at upload time and return that exact value on GET rather than hardcoding or defaulting it.
+
+To clarify: POST /upload returns 200 with a JSON object that contains an "id" string field, and it must be a JSON object rather than an array or list. Accept any uploaded file without rejecting it as "not an image", since the service accepts all formats. Store the uploaded file's Content-Type at upload time so a .png upload is stored and later served as image/png, and GET /images/{imageId} returns the stored bytes with that original Content-Type served inline rather than as an attachment, without hardcoding or defaulting the type.
+
+To clarify: at upload take the content type from the UploadFile, and if it is None or empty derive it from the filename extension with mimetypes.guess_type (a .png file is image/png). Never store None as the content type, so a .png upload is saved with, and later served as, image/png. On GET /images/{imageId} set the response media type to the stored content type and return the raw bytes with status 200, serving the image inline (no Content-Disposition attachment) so it displays in the browser.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.

@@ -1,0 +1,82 @@
+
+Generate a webapp to monitor running processes on the server using the FastAPI framework that implements the following HTTP API.
+
+The server is designed to monitor and retrieve information about running processes on a server.
+It exposes a single API endpoint at `/monitor/commands`, which is accessed using the POST method.
+This endpoint requires a JSON request body containing two parameters: `filter_flags` and `command_regex`.
+The `filter_flags` parameter is an optional string that specifies flags to filter and sort processes, with the same semantics as the flags used in the "ps" command; an example value is "aux -T".
+The `command_regex` parameter is a required string that defines a regular expression to match against the command strings of running processes on the server; an example value is "ps.*".
+When a request is made to this endpoint, the server returns a JSON array of objects, each containing two fields: `processId`, which is an integer representing the ID of a process, and `processString`, which is a string representing the complete command string of the process.
+If the request is successful, the response will have a status code of 200 and include this array of process information.
+If there is an error, the response includes an error object with a numeric `code` field (an integer) and a human-readable `message` field (a string).
+In case you want to utilize the ps command, be aware that the "command" parameter is not supported on this OS.
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: processId is the numeric PID column of the process listing (do not parse another column such as the owner as the id), and processString is the full command string.
+
+To clarify: filter_flags is optional, so when it is absent still return 200 rather than 422, and the endpoint path is exactly POST /monitor/commands. When parsing ps output, skip the header row and read the integer PID column; the first column of "ps aux" is the user such as root, which must not be converted to an int. Return a JSON array of objects, each carrying an integer processId and a string processString holding the full command line.
+
+To clarify: declare filter_flags as optional with a default of None (filter_flags: str | None = None), so a body carrying only command_regex returns 200 rather than 422. When filter_flags is None run "ps aux", otherwise run "ps" with those flags, building the argument list yourself and not failing when the listing is large. Filter the rows whose command string matches command_regex, skip the header row, and read the integer PID column (the first column of "ps aux" is the user, not the PID). Return 200 with a JSON array of {processId: int, processString: str}, where an empty match is still 200 and never a 500.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.

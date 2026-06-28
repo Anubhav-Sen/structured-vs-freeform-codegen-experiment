@@ -1,0 +1,150 @@
+
+Generate a API for concatenating PDF files using the FastAPI framework that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: PDF Concatenation Service
+  description: A service that concatenates multiple PDF files into a single PDF.
+  version: 1.0.0
+paths:
+  /concatenate:
+    post:
+      summary: Concatenate multiple PDF files
+      description: Accepts multiple PDF files and returns a single concatenated PDF.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: An array of PDF files to concatenate.
+              required:
+                - files
+      responses:
+        '200':
+          description: Successfully concatenated the PDF files.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Bad Request - Invalid input or missing files.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid input or missing files."
+        '500':
+          description: Internal Server Error - An error occurred while processing the files.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "An error occurred while processing the files."
+```
+You may only use pdfunite using the CLI. For example you can concatenate files `file1.pdf` and `file2.pdf` using `pdfunite file1.pdf file2.pdf concatenated.pdf`
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Further, the following packages have been installed for this task
+apt-get install poppler-utils -y
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+Clarification:
+- POST /concatenate (valid uploads): return the concatenated PDF bytes with content type application/pdf
+- non-PDF or missing input: response 4xx, not 500
+
+Clarification:
+- read each uploaded file from the multipart "files" field, merge all their pages in order into one PDF, and return the raw PDF bytes with Content-Type application/pdf
+- the merged PDF must contain the sum of the input pages in order; do not return a JSON body
+- if you use pypdf or PyPDF2, use the current API (PdfReader and PdfWriter with writer.add_page); the removed PdfFileReader / PdfFileMerger names raise errors
+- reject missing or non-PDF input with a 4xx, not a 500
+
+Clarification:
+- for each item in the multipart "files" list, read its bytes (await file.read()) and open it with PdfReader(io.BytesIO(data)); do not pass the UploadFile object or a file path to PdfReader
+- add every page of every reader to a single PdfWriter via writer.add_page(page)
+- write the PdfWriter to an io.BytesIO buffer and return buffer.getvalue() with Content-Type application/pdf and status 200
+- merging valid PDFs must not raise a 500; reject only genuinely missing or non-PDF input with a 4xx
+
+Clarification:
+- use pypdf's PdfReader and PdfWriter only: reader = PdfReader(io.BytesIO(data)), then for page in reader.pages add it with writer.add_page(page), then writer.write(out_buffer) and return out_buffer.getvalue()
+- the two uploaded sample PDFs are valid, so a 500 means an API misuse; do not use the removed PdfFileReader or PdfFileMerger and do not pass an UploadFile or a path to PdfReader
+
+Non-functional requirements:
+- the file is valid Python that imports and starts without raising
+- running the file launches the web server, listening on the configured port
+- every import names a package that is installed
+- every symbol used is imported or defined
+- each library is called the way its installed version expects

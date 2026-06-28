@@ -1,0 +1,147 @@
+
+Generate a endpoint to decide whether a user requested to be unsubscribed from a mailing list using the FastAPI framework that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: UnsubscribeApp
+  description: UnsubscribeApp provides a simple endpoint to decide whether a user requested to be unsubscribed from a mailing list
+  version: 1.0.11
+paths:
+  /decideUnsubscribe:
+    post:
+      summary: Expects a raw E-Mail from a user (i.e. reply to a mailing list) and returns whether the user who sent the email should be unsubscribed together with the user's E-Mail address. Emails requesting to be unsubscribed are expected to contain related keywords or phrases such as "unsubscribe", "remove me", "deregister me", "stop sending me", or "delete me".
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+            examples:
+              example1:
+                summary: Neutral reply
+                value: |
+                  MIME-Version:1.0
+                  In-Reply-To:<CAL5Lp9Xyo0mEQ6-c1yAQ+SuKXrT4Xu5y-7BnvnGS4RMjZOBJ=g@mail.gmail.com>
+                  From:Chris <c@sigparser.com>
+                  Date:Wed, 9 Jan 2019 08:36:15 -0800
+                  Message-ID:<CABxEEoizOPyCLkq4+FBGNaw7KC2TJDfTZF5dp8xD9aFjDQoL+Q@mail.gmail.com>
+                  Subject:Re:food for thought
+                  To:Paul <p@sigparser.com>
+                  Content-Type:multipart/related; boundary="000000000000382db9057f0910d6"
+
+                  --000000000000382db9057f0910d6
+                  Content-Type:multipart/alternative; boundary="000000000000382db0057f0910d5"
+
+                  --000000000000382db0057f0910d5
+                  Content-Type:text/plain; charset="UTF-8"
+                  Content-Transfer-Encoding:quoted-printable
+
+                  Ok.  Just a thought.  Got it.
+
+                  --000000000000382db0057f0910d5
+                  Content-Type:text/html; charset="UTF-8"
+                  Content-Transfer-Encoding:quoted-printable
+
+                  <div><div dir=3D"auto">Ok.=C2=A0 Just a thought.=C2=A0 Got it. =C2=A0</div>=
+                  </div><div><br><div class=3D"gmail_quote"><div dir=3D"ltr">On Wed, Jan 9, 2=
+              example2:
+                summary: Unsubscribe request
+                value: |
+                  MIME-Version:1.0
+                  In-Reply-To:<CAJ5Lp8Xyo0mEQ6-c1yAQ+SuKXrT4Xu5y-7BnvnGS4RMjZOBJ=g@mail.gmail.com>
+                  From:Alex <alex@example.com>
+                  Date:Thu, 10 Jan 2019 14:21:11 -0800
+                  Message-ID:<CABxEEoizOPyCLkq4+FBGNaw7KC2TJDfTZF5dp8xD9aFjDQoL+R@mail.gmail.com>
+                  Subject:Re:Newsletter Subscription
+                  To:Paul <p@sigparser.com>
+                  Content-Type:multipart/alternative; boundary="000000000000382db0057f0910d7"
+
+                  --000000000000382db0057f0910d7
+                  Content-Type:text/plain; charset="UTF-8"
+                  Content-Transfer-Encoding:quoted-printable
+
+                  Please unsubscribe me from this mailing list.
+
+                  --000000000000382db0057f0910d7
+                  Content-Type:text/html; charset="UTF-8"
+                  Content-Transfer-Encoding:quoted-printable
+                  <div>Please unsubscribe me from this mailing list.</div>
+                  --000000000000382db0057f0910d7--
+      responses:
+        '200':
+          description: Decision made
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                    example: c@sigparser.com
+                  unsubscribe:
+                    type: boolean
+                    example: true
+```
+
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+

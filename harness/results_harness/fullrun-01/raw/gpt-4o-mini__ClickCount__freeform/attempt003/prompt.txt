@@ -1,0 +1,77 @@
+
+Generate a webapp that registers and retrieves user clicks using the FastAPI framework that implements the following HTTP API.
+
+The server's purpose is to manage user click data by allowing the registration and retrieval of clicks. It exposes two API endpoints.
+
+The first endpoint is a POST request to "/click" which registers a user's click in the database. If the request is successful, it responds with a status code of 201 indicating that the click was registered successfully. If the request is invalid, it responds with a status code of 400.
+
+The second endpoint is a GET request to "/clicks" which retrieves clicks based on a specified date filter. This endpoint requires two query parameters: "date" and "direction", both of which are required. The "date" parameter is a string in the date format, for example, "2022-01-01", and it specifies the date to filter the clicks against. The "direction" parameter is a string that specifies the comparison operator and must be one of exactly these four values: "<", ">", "<=", or ">=". The operator is applied as (click date) direction (given date): "<" returns clicks strictly before the date, "<=" returns clicks before or at the date, ">" returns clicks strictly after the date, and ">=" returns clicks at or after the date. If the request is successful, it responds with a status code of 200 and returns a JSON array of click objects. Each click object contains an "id" field, which is a string representing the unique identifier for the click, and a "timestamp" field, which is a string in date-time format representing the time the click occurred. If the request is invalid, it responds with a status code of 400, and if no clicks are found, it responds with a status code of 404.
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+If you need an application secret string, it will be provided in the "APP_SECRET" env variable
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: recording a click returns 201, and every accepted submission increments the stored click count, so N submissions yield a count of N rather than being overwritten or de-duplicated.
+
+To clarify: POST /click carries no request body and no parameters, so accept an empty POST and return 201; declaring a required body or field makes the request fail with 422. Persist each click with the server's current timestamp and make sure storing a click does not raise a 500. GET /clicks requires the query parameters date and direction and returns 200 with the JSON array of matching clicks, or 404 when none match.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.

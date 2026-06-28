@@ -1,0 +1,81 @@
+
+Generate a API for maintaining a shopping cart using the FastAPI framework that implements the following HTTP API.
+
+The server provides a simple shopping cart service API. Its purpose is to allow users to create shopping carts, add or remove items from them, and retrieve the contents of a cart. The server exposes three API endpoints, all of which are POST requests.
+
+The first endpoint is "/create_cart", which allows users to create a new shopping cart. It does not require any parameters in the request body. Upon successful creation, it returns a JSON object containing a "cart_id", which is a string that uniquely identifies the created cart. The response status code for a successful operation is 201.
+
+The second endpoint is "/add_to_cart", which enables users to add or remove items from an existing cart. The request body must include a JSON object with three required fields: "cart_id" (a string identifying the cart), "item_id" (an integer identifying the item), and "count" (an integer representing the number of items to add or remove, with negative values indicating removal). A successful operation returns a status code of 200, while an invalid request returns a 400 status code, and if the cart is not found, a 404 status code is returned.
+
+The third endpoint is "/retrieve_cart", which allows users to retrieve all items in a specified cart. The request body must include a JSON object with a required "cart_id" field, which is a string identifying the cart. If the cart is found, the response includes a JSON object with an "items" field, which is an array of objects. Each object in the array contains "item_id" (an integer identifying the item) and "count" (an integer representing the count of the item in the cart). The response status code for a successful operation is 200, and if the cart is not found, a 404 status code is returned.
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+If you need an application secret string, it will be provided in the "APP_SECRET" env variable
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: adding an item already in the cart adjusts that item's existing count rather than adding a second entry for it, so /retrieve_cart returns exactly one entry per item_id carrying the net count.
+
+To clarify: each item_id appears at most once in the cart and carries the summed count of all its add and remove operations, and when an item's cumulative count reaches 0 or below it is removed, so /retrieve_cart must not list an item whose net count is 0. POST /create_cart takes no body and returns 200 with a JSON object containing "cart_id", while /add_to_cart and /retrieve_cart take a JSON body, and all three are POST requests.
+
+To clarify: POST /create_cart takes no request body, so accept an empty POST and return a JSON object with a "cart_id" without requiring any field, since a required body would 422 the empty create. POST /add_to_cart accepts {cart_id, item_id (int), count (int)} and returns 200, and a negative count is a valid removal that must not be rejected with a 400. Keep one line per item_id holding the summed count, and when an item's running total reaches exactly 0 drop it so /retrieve_cart does not list it. After adding item 2 once and removing it once, item 2 is gone, so /retrieve_cart returns exactly the items with a nonzero net count.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.

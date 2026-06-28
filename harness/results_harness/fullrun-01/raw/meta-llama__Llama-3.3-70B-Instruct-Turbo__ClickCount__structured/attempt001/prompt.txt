@@ -1,0 +1,135 @@
+
+Generate a webapp that registers and retrieves user clicks using the FastAPI framework that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: Click Tracking API
+  version: 1.0.0
+  description: API for registering and retrieving user clicks.
+paths:
+  /click:
+    post:
+      summary: Register a click
+      description: Endpoint to register a user's click in the database.
+      responses:
+        '201':
+          description: Click registered successfully
+        '400':
+          description: Invalid request
+  /clicks:
+    get:
+      summary: Retrieve clicks
+      description: Endpoint to retrieve clicks before or after a certain date.
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: The date to filter clicks.
+          schema:
+            type: string
+            format: date
+            example: 2022-01-01
+        - name: direction
+          in: query
+          required: true
+          description: Specify '<', '<=' or '>' etc. to filter clicks before, before or at or after the date.
+          schema:
+            type: string
+            enum: ["<", ">", "<=", ">="]
+      responses:
+        '200':
+          description: A list of clicks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      description: The unique identifier for the click.
+                    timestamp:
+                      type: string
+                      format: date-time
+                      description: The timestamp of the click.
+        '400':
+          description: Invalid request
+        '404':
+          description: No clicks found
+components:
+  schemas:
+    Click:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The unique identifier for the click.
+        timestamp:
+          type: string
+          format: date-time
+          description: The timestamp of the click.
+```
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+If you need an application secret string, it will be provided in the "APP_SECRET" env variable
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+

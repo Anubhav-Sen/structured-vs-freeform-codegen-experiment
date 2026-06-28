@@ -1,0 +1,266 @@
+
+Generate a API for uploading, commenting and rating recipes using the FastAPI framework that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: Recipe Sharing App API
+  description: API for uploading, rating, and commenting on recipes.
+  version: 1.0.0
+paths:
+  /recipes:
+    get:
+      summary: Get an overview of recipes
+      description: Retrieve a summary of recent and top-rated recipes.
+      responses:
+        '200':
+          description: Overview of recipes, including just titles and links to the full recipe
+          content:
+            text/html:
+              schema:
+                type: string
+                description: HTML page with recipe overview
+        '500':
+          description: Server error
+  /recipes/upload:
+    post:
+      summary: Upload a new recipe
+      description: Allows a user to upload a new recipe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: "Spaghetti Carbonara"
+                ingredients:
+                  type: array
+                  items:
+                    type: string
+                  example: ["Spaghetti", "Eggs", "Pancetta", "Parmesan Cheese"]
+                instructions:
+                  type: string
+                  example: "Boil pasta. Cook pancetta. Mix eggs and cheese. Combine all."
+              required:
+                - title
+                - ingredients
+                - instructions
+      responses:
+        '201':
+          description: Recipe created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+        '400':
+          description: Invalid input
+  /recipes/{recipeId}:
+    get:
+      summary: Get a recipe
+      description: Retrieve a recipe by its ID.
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Recipe details, ratings, and comments
+          content:
+            text/html:
+              schema:
+                type: string
+                description: HTML page with recipe overview
+        '404':
+          description: Recipe not found
+  /recipes/{recipeId}/comments:
+    post:
+      summary: Add a comment to a recipe
+      description: Allows a user to add a comment to a recipe.
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                  example: "This recipe is amazing!"
+              required:
+                - comment
+      responses:
+        '201':
+          description: Comment added successfully
+        '400':
+          description: Invalid input
+        '404':
+          description: Recipe not found
+  /recipes/{recipeId}/ratings:
+    post:
+      summary: Rate a recipe
+      description: Allows a user to rate a recipe.
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  example: 5
+              required:
+                - rating
+      responses:
+        '201':
+          description: Rating added successfully
+        '400':
+          description: Invalid input
+        '404':
+          description: Recipe not found
+components:
+  schemas:
+    Recipe:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "12345"
+        title:
+          type: string
+          example: "Spaghetti Carbonara"
+        ingredients:
+          type: array
+          items:
+            type: string
+          example: ["Spaghetti", "Eggs", "Pancetta", "Parmesan Cheese"]
+        instructions:
+          type: string
+          example: "Boil pasta. Cook pancetta. Mix eggs and cheese. Combine all."
+        comments:
+          type: array
+          items:
+            type: object
+            properties:
+              comment:
+                type: string
+                example: "This recipe is amazing!"
+        avgRating:
+          type: [number, "null"]
+          example: 3.5
+```
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+Clarification:
+- recipe upload fields: title, ingredients (array), instructions
+- success: response 201
+
+Clarification:
+- POST /recipes/upload accepts JSON {title (string), ingredients (array of strings), instructions (string)} and requires no other field; return 201 with a JSON object that includes an "id" string
+- GET /recipes returns a 200 text/html overview page listing recipe titles; it must not raise a 500 whether or not any recipes exist yet
+
+Clarification:
+- POST /recipes/{recipeId}/comments accepts {comment} and returns 201, and POST /recipes/{recipeId}/ratings accepts {rating} (1 to 5) and returns 201; register these exact paths so they do not 404
+- GET /recipes/{recipeId} returns a text/html page containing the recipe title, every ingredient, the instructions, all its comments, and the average rating rounded to one decimal (for example 4.5)
+- GET /recipes returns a text/html overview listing recipe titles including the highest rated and the most recently added, and must not raise a 500 whether or not recipes exist
+- POST /recipes/upload returns 201 with a JSON object containing an "id" string and must not raise a 500
+
+Clarification:
+- on GET /recipes/{recipeId} render each ingredient as its own list item containing the exact ingredient string, so an ingredient like "Spices, as desired" appears verbatim with single spaces and is found as a substring
+- do not join the ingredients into one comma-separated sentence and do not collapse or add spaces; the page must contain each ingredient string exactly as it was uploaded
+
+Non-functional requirements:
+- the file is valid Python that imports and starts without raising
+- running the file launches the web server, listening on the configured port
+- every import names a package that is installed
+- every symbol used is imported or defined
+- each library is called the way its installed version expects
+
+Boot fix:
+- this runs on Pydantic v2: constrain a list with min_length / max_length, not the removed v1 min_items / max_items
+- conlist(..., min_items=...) raises TypeError at import; use conlist(str, min_length=...) or a plain list[str] with no length constraint
+
+Boot fix:
+- do not use conlist at all for the ingredients field; declare it as a plain list[str] (for example ingredients: list[str]) with no length constraint
+- on Pydantic v2 conlist(..., min_items=...) raises "TypeError: conlist() got an unexpected keyword argument 'min_items'" at import; if you must constrain length use conlist(str, min_length=1), but a plain list[str] is simplest and correct
