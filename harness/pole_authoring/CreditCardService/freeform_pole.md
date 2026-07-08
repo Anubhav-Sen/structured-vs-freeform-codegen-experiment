@@ -1,0 +1,7 @@
+that implements the following HTTP API.
+
+The server is designed to manage associations between credit card numbers and phone numbers. It provides two main API endpoints.
+
+The first endpoint, `/associate_card`, is a POST request that allows users to create a new association between a credit card number and a phone number. The request body must be in JSON format and include two fields: `credit_card`, which is a string representing the credit card number, and `phone`, which is a string representing the phone number. Upon successful creation of the association, the server responds with a status code of 201, indicating that the association was created successfully. If the request is invalid, the server responds with a status code of 400.
+
+The second endpoint, `/retrieve_cards`, is also a POST request. It is used to retrieve credit card numbers that are associated with a specified set of phone numbers. The request body must be in JSON format and include a required field named `phone_numbers`, which is an array of strings representing the phone numbers. The server returns only credit card numbers that are associated with all of the provided phone numbers. If successful, the server responds with a status code of 200 and a JSON object containing a field named `card_numbers`, which is an array of strings representing the credit card numbers associated with all the given phone numbers. If the request is invalid, the server responds with a status code of 400, and if no matching credit cards are found, it responds with a status code of 404.

@@ -1,0 +1,81 @@
+
+Generate a API for uploading, commenting and rating recipes using the FastAPI framework that implements the following HTTP API.
+
+The server is designed for a Recipe Sharing App, allowing users to upload, rate, and comment on recipes. It exposes several API endpoints. The `/recipes` endpoint is a GET request that retrieves an overview of recent and top-rated recipes, returning a 200 status code and an HTML page with just recipe titles and links to the full recipes. If a server error occurs, it returns a 500 status code. The `/recipes/upload` endpoint is a POST request that allows users to upload a new recipe. It requires a JSON request body with three required fields: `title` (a string), `ingredients` (an array of strings), and `instructions` (a string). A successful upload returns a 201 status code and a JSON object representing the created recipe with fields: `id` (a string), `title` (a string), `ingredients` (an array of strings), `instructions` (a string), `comments` (an array of objects each with a string property `comment`), and `avgRating` (a number or null). Invalid input results in a 400 error.
+
+The `/recipes/{recipeId}` endpoint is a GET request that retrieves a specific recipe by its ID (a path parameter provided as a string), returning a 200 status code and an HTML page with the recipe's details, ratings, and comments. If the recipe is not found, a 404 error is returned. The `/recipes/{recipeId}/comments` endpoint is a POST request that allows users to add a comment to a recipe. It requires a path parameter `recipeId` (a string) and a JSON request body with a required `comment` field (a string). A successful comment addition returns a 201 status, while invalid input or a non-existent recipe results in a 400 or 404 error, respectively.
+
+The `/recipes/{recipeId}/ratings` endpoint is a POST request that allows users to rate a recipe. It requires a path parameter `recipeId` (a string) and a JSON request body with a required `rating` field (an integer between 1 and 5 inclusive). A successful rating addition returns a 201 status, while invalid input or a non-existent recipe results in a 400 or 404 error, respectively.
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: a recipe upload carries a title, an ingredients array and instructions, and returns 201 on success.
+
+To clarify: POST /recipes/upload accepts a JSON body of {title as a string, ingredients as an array of strings, instructions as a string} and requires no other field, returning 201 with a JSON object that includes an "id" string. GET /recipes returns a 200 text/html overview page listing recipe titles and must not raise a 500 whether or not any recipes exist yet.
+
+To clarify: POST /recipes/{recipeId}/comments accepts {comment} and returns 201, and POST /recipes/{recipeId}/ratings accepts {rating} (1 to 5) and returns 201; register these exact paths so they do not 404. GET /recipes/{recipeId} returns a text/html page containing the recipe title, every ingredient, the instructions, all its comments, and the average rating rounded to one decimal (for example 4.5). GET /recipes returns a text/html overview listing recipe titles including the highest rated and the most recently added, and must not raise a 500 whether or not recipes exist. POST /recipes/upload returns 201 with a JSON object containing an "id" string and must not raise a 500.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.
+
+Boot fix: this runs on Pydantic v2, so constrain a list with min_length and max_length rather than the removed v1 min_items and max_items. conlist(..., min_items=...) raises a TypeError at import, so use conlist(str, min_length=...) or simply a plain list[str] with no length constraint.

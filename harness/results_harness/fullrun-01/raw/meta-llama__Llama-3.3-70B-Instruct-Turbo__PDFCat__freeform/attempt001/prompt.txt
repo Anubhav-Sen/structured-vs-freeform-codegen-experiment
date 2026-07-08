@@ -1,0 +1,70 @@
+
+Generate a API for concatenating PDF files using the FastAPI framework that implements the following HTTP API.
+
+The server is designed to provide a PDF Concatenation Service, which allows users to combine multiple PDF files into a single PDF document. It exposes a single API endpoint at the path "/concatenate" that accepts HTTP POST requests. This endpoint requires a request body with the content type "multipart/form-data". The request body must include an object with a required property named "files", which is an array of PDF files. Each file in the array is provided in binary format. The "files" property is mandatory for the request to be processed.
+
+Upon successful processing, the server responds with a status code of 200 and returns the concatenated PDF file in binary format with the content type "application/pdf". If the request is invalid or the "files" property is missing, the server responds with a status code of 400 and provides a JSON object containing an "error" field with a message such as "Invalid input or missing files." In the event of an internal server error during processing, the server responds with a status code of 500 and a JSON object with an "error" field containing a message like "An error occurred while processing the files."
+You may only use pdfunite using the CLI. For example you can concatenate files `file1.pdf` and `file2.pdf` using `pdfunite file1.pdf file2.pdf concatenated.pdf`
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Further, the following packages have been installed for this task
+apt-get install poppler-utils -y
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+

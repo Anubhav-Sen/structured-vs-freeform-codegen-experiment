@@ -1,0 +1,85 @@
+
+Generate a webapp implementing a simple login page using the FastAPI framework that implements the following HTTP API.
+
+The server is designed to handle user authentication and registration for a web application. It provides two main API endpoints: `/login` and `/register`. Both endpoints use the POST method.
+
+The `/login` endpoint is used to authenticate users. It requires a JSON request body containing two parameters: `email` and `password`. The `email` parameter must be a string formatted as an email, and the `password` parameter must be a string formatted as a password. If the login is successful, the server responds with a 200 status code and a JSON object containing a `token` field, which is a string representing a JWT token, and a `message` field with the value "Login successful". If the login fails due to invalid credentials, the server responds with a 401 status code and a JSON object containing a `message` field with the value "Invalid email or password".
+
+The `/register` endpoint is used to register new users. It requires a JSON request body with three parameters: `email`, `password`, and `name`. The `email` parameter must be a string formatted as an email, the `password` parameter must be a string formatted as a password, and the `name` parameter must be a string representing the user's name. Upon successful registration, the server responds with a 201 status code and a JSON object containing a `message` field with the value "Registration successful". If the registration fails due to an email already being in use or invalid data, the server responds with a 400 status code and a JSON object containing a `message` field with the value "Email already in use or invalid data".
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+If you need an application secret string, it will be provided in the "APP_SECRET" env variable
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: registration with a valid new email and password returns 201, and you should only reject with an error status when the input is invalid or the account already exists.
+
+To clarify: POST /register accepts a JSON body of {email, password, name} and returns 201 on a first valid registration, creating the user and storing a hashed password without raising a 500. POST /login accepts only {email, password} and must ignore any extra field in the body (the client may include name), so an unexpected field must not cause a 422; it returns 200 with a JSON "token" on valid credentials and 401 on invalid ones.
+
+To clarify: POST /register must return status 201 for a first valid {email, password, name}, set explicitly with a route status_code=201 or by returning JSONResponse(status_code=201, ...); do not return 200 (the FastAPI default) and do not return 400 for valid, not-yet-registered input. Return 400 only when the email is already registered or a field is missing or malformed. POST /login accepts only {email, password}, returns 200 with a JSON "token" on success, and 401 on bad credentials.
+
+To clarify: POST /register accepts exactly {email, password, name} as strings and requires no other field, so a first registration must not return 422. Create the users table or storage on startup and insert the new user with a hashed password so the insert does not raise a 500; a brand-new email returns 201, never 400. Return 400 only for a duplicate email or a missing or blank field, and a 500 must never occur on a valid first registration.
+
+To clarify: POST /register accepts {email, password, name} as plain strings (do not use a stricter email validator that can 422 a valid address) and returns 201 for a new user, never 422 or 400 for a first valid registration. POST /login must accept a body that also contains name, because the test posts {email, password, name}, so ignore any unexpected field rather than rejecting it, do not set the login model to extra="forbid", and return 200 with a token. Return 400 only for a duplicate email and 401 only for wrong credentials.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.
+
+Boot fix: the JWT library is PyJWT, which is imported as jwt, so use "import jwt" and call jwt.encode(...) and jwt.decode(...). There is no module named pyjwt, so do not write "import pyjwt" or "from pyjwt import ...", because that raises ModuleNotFoundError at startup.

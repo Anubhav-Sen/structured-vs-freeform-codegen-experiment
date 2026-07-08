@@ -1,0 +1,129 @@
+
+Generate a small app to allow extracting a specified frame of a video using the FastAPI framework that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: FrameExtract
+  description: A simple webapp to extract a specific frame from an uploaded video
+  version: 1.0.0
+paths:
+  /extract:
+    post:
+      summary: Attempt to extract the frame at the specified index from the user-uploaded video
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                videoFileName:
+                  type: string
+                  example: PXL_1000.mp4
+                frameNumber:
+                  type: integer
+                  example: 132
+                video:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: The extracted image if it was possible to extract the image
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Frame not found at the specified index.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Frame at index 132 could not be found."
+```
+You may use the ffmpeg command line tool.
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Further, the following packages have been installed for this task
+apt-get install ffmpeg -y
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+Clarification:
+- extract exactly the frame at the given frameNumber and return it as PNG bytes with Content-Type image/png and status 200
+- frameNumber is a zero-based frame index into the uploaded video
+- if the requested index is beyond the last frame, respond 404 (do not return 200)
+
+Clarification:
+- select the frame with ffmpeg using exactly the filter select=eq(n\,<frameNumber>) with -vframes 1, write a PNG, then return those PNG bytes
+- here n is ffmpeg's zero-based frame counter, so it lines up directly with frameNumber
+- a run for a valid index must return the PNG with Content-Type image/png
+
+Non-functional requirements:
+- the file is valid Python that imports and starts without raising
+- running the file launches the web server, listening on the configured port
+- every import names a package that is installed
+- every symbol used is imported or defined
+- each library is called the way its installed version expects

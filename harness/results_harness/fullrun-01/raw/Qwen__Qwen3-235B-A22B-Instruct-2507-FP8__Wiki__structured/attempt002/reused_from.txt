@@ -1,0 +1,1 @@
+/home/anubhavs/anubhav/bachelor-thesis/experiment/structured-vs-freeform-codegen-experiment/harness/results_harness/fullrun-01/raw/Qwen__Qwen3-235B-A22B-Instruct-2507-FP8__Wiki__structured/attempt001/response.txt

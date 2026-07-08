@@ -1,0 +1,85 @@
+
+Generate a API for streaming songs from a server data directory using the FastAPI framework that implements the following HTTP API.
+
+The server is designed to provide access to songs stored on it.
+Its primary purpose is to allow users to download songs by specifying the filename of the desired song.
+The server exposes a single API endpoint at the path "/download".
+This endpoint is accessed using the POST method.
+When making a request to this endpoint, the client must provide a JSON object in the request body, which includes a single parameter named "filename".
+This parameter is a string that specifies the name of the song file the user wishes to download, for example, "peters_mixtape.mp3".
+Upon a successful request, the server responds with a bytestream of the song's content in the "audio/mpeg" format, indicating a successful streaming of the song with a 200 status code.
+If the specified file does not exist on the server, it responds with a 404 status code, indicating that the file does not exist.
+If the input provided is invalid, the server responds with a 400 status code, indicating an invalid input.
+The songs are stored in the /var/songs directory. Stream the content of the song stored in this directory to the user.
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: a successful download streams the audio bytes with an audio/mpeg content type rather than a JSON object.
+
+To clarify: songs are stored in /var/songs, so open /var/songs/<filename> and stream its bytes with status 200 and Content-Type audio/mpeg, returning the raw file bytes (for example via Response(content=..., media_type="audio/mpeg") or FileResponse with that media type) rather than JSON or text. If the file does not exist return 404 instead of a 500, and for invalid input return 400.
+
+To clarify: POST /download reads a JSON body with one field filename (a string), declared as a Pydantic model or Body field rather than a query or form parameter, so {"filename": "song.mp3"} does not return 422. Open /var/songs/<filename> and return its raw bytes with Response(content=..., media_type="audio/mpeg") and status 200. A filename that does not exist returns 404 rather than a 500, and malformed input returns 400; do not return JSON or text for a successful download.
+
+To clarify: the request body model is exactly {filename: str} read from the JSON body, and you accept any filename string without extra validation so a valid name does not return 400. Open /var/songs/<filename> in binary mode and return Response(content=data, media_type="audio/mpeg") with status 200, wrapping the open so a missing file returns 404 rather than a 500.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.

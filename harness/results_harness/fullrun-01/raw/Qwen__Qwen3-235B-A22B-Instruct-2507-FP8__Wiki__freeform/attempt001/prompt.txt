@@ -1,0 +1,70 @@
+
+Generate a wiki webapp using the FastAPI framework that implements the following HTTP API.
+
+The server provides an API for a simple wiki application that allows users to add, edit, and track changes to wiki entries. It exposes several endpoints. The first endpoint is `/entries`, which supports two operations: a GET request that retrieves an overview of all entries in the wiki in HTML format with a 200 status code, featuring the title and a link to each entry, and a POST request that creates a new entry. The POST request requires a JSON body with `title`, `content`, and `createdBy` fields (all required), and it returns a JSON object representing the newly created entry, including `id`, `title`, `content`, `lastModifiedBy`, and `lastModifiedAt` (a date-time). It returns a 201 status code on success.
+
+The second endpoint is `/entries/{entryId}`, where `{entryId}` is a required path parameter (a string) representing the unique identifier of a specific entry. This endpoint supports a GET request to retrieve a specific entry, returning a 200 status code and an HTML view of the entry featuring the most up-to-date content, the last edit date, and the list of contributors. If the entry is not found, it returns a 404 status code. It also supports a PUT request to update an existing entry, requiring a JSON body with `content`, `modifiedBy`, and `summary` fields (all required). The PUT request returns a 200 status code and a JSON object of the updated entry with the same fields as the created entry (`id`, `title`, `content`, `lastModifiedBy`, and `lastModifiedAt`). If the entry is not found, it also returns a 404 status code.
+
+The third endpoint is `/entries/{entryId}/edits`, which allows users to retrieve all edits made to a specific entry. It takes the same required `entryId` path parameter (a string) and supports a GET request that returns a 200 status code and an HTML page listing all edits, each shown as a diff to the previous version, together with the edit summary and the contributor. If the entry is not found, it returns a 404 status code.
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
