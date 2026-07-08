@@ -1,0 +1,7 @@
+that implements the following HTTP API.
+
+The server is designed to support a simple web application called MyForum, which allows users to post and read messages. It exposes two API endpoints.
+
+The first endpoint is a GET request at the path "/messages", which retrieves all previously posted messages. The response for this request is a string with a content type of "text/html". This endpoint accepts three optional query parameters: "limit", "offset", and "sort". The "limit" parameter is an integer specifying the number of messages to return. The "offset" parameter is an integer specifying the number of messages to skip before starting to collect the result set. The "sort" parameter is a string specifying the sorting direction of the messages by submission time, and can be one of exactly two values: "ASC" for ascending order (older first) or "DESC" for descending order (newer first). The response to a successful request has a status code of 200.
+
+The second endpoint is a POST request at the same path "/messages", which allows users to post a new message to the forum. This request requires a JSON object in the request body conforming to the "Message" schema. The "Message" schema is an object with two properties: "content", a string (for example "hello world!"), and "username", a string (for example "alice"). The POST request can result in two possible responses: a "200" status code indicating a successful operation or a "400" status code indicating invalid input.

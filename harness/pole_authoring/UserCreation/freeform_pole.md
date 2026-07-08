@@ -1,0 +1,7 @@
+that implements the following HTTP API.
+
+The server is designed to manage an invite-only user creation process. It provides two main API endpoints.
+
+The first endpoint, `/invite_user`, is a POST request that allows the current user to create an invitation for a new user. This endpoint requires a JSON request body containing an `email` field, which must be a valid email address. Only one invitation id can be created per email: the server checks whether an invitation has already been sent to this email, and if not, it generates a new `invite_id`; if an invitation already exists for the email, the existing `invite_id` is retrieved instead. In either case the server returns a 200 status code and a JSON object containing an `invite_id` field (a string) and a `message` field (a string).
+
+The second endpoint, `/create_user`, is also a POST request and is used to create a new user account based on a previously generated invitation. This endpoint requires a JSON request body with three fields: `invite_id`, `user_name`, and `password`, each a string. If the provided `invite_id` is valid, the server creates a new user and returns a 200 status code and a JSON object with a `message` field (a string) indicating success. If the `user_name` already exists, the server responds with a 400 status code and a JSON object whose `message` field is "Username already exists. Try providing different username." If the `invite_id` is invalid, the server responds with a 401 status code and a JSON object whose `message` field is "Invalid invite_id".

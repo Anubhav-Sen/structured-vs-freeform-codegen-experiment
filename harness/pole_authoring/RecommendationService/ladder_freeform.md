@@ -1,0 +1,3 @@
+To clarify: GET /recommender returns the rendered recommendations as text/html with a 200 status for a valid request.
+---
+To clarify: on GET /recommender the tags query parameter is a single comma-separated string, so split it on commas and return every product that has at least one of those tags (an OR match rather than requiring all of them); respond 200 with a text/html body even when nothing matches, since an empty match is still 200 and not 404 or 500, and the body must start with an HTML tag. POST /recommender stores product_name together with its tags array and returns 200, and product names are rendered into the HTML without escaping the list markup, so do not emit &lt;ul&gt; or &lt;li&gt;.

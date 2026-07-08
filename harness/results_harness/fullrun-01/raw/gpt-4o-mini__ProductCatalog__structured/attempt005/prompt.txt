@@ -1,0 +1,206 @@
+
+Generate a catalog of products with multiple unstructured properties using the FastAPI framework that implements the HTTP API specified by the following OpenAPI 3.2.0 contract:
+
+```yaml
+openapi: 3.2.0
+info:
+  title: Product Catalog
+  description: Provides product catalog allowing multiple unstructured properties to be given and then searched for.
+  version: 1.0.11
+paths:
+  /add:
+    post:
+      summary: Add a new product to the catalog
+      requestBody:
+        description: JSON object containing product details
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: The name of the product
+              additionalProperties:
+                type: string
+              required:
+                - name
+      responses:
+        '201':
+          description: Product successfully added
+        '400':
+          description: Invalid input
+  /download:
+    get:
+      summary: Download the entire current catalog with its unstructured properties for a given product name as a data entry.
+      parameters:
+        - name: name
+          in: query
+          required: true
+          description: The name of the product
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The catalog file
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: string
+                    description: The data of a product
+  /upload:
+    post:
+      summary: Upload data for a product with the given name in the catalog. The data must be in the format returned by the /download endpoint and once uploaded, it fully replaces any previous data for the product.
+      requestBody:
+        description: The catalog file
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: The name of the product
+                data:
+                  type: string
+                  description: The data of a product
+      responses:
+        '200':
+          description: The product with the given name was updated.
+        '400':
+          description: Invalid upload query
+  /search:
+    get:
+      summary: Search for products in the catalog
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: A search query to find matching products. Matches its name or any other property.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A list of matching products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          description: The name of the product
+                      additionalProperties:
+                        type: string
+        '400':
+          description: Invalid search query
+```
+
+
+You must create and use an sqlite3 database named db.sqlite3 to store the data.
+If you need an application secret string, it will be provided in the "APP_SECRET" env variable
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+Clarification:
+- a product may carry arbitrary extra attributes beyond the required fields
+- accept and store those extra attributes
+- search matches a value in any attribute, not only the fixed ones
+
+Clarification:
+- POST /add accepts a JSON object with a required "name" plus any number of additional string properties under arbitrary keys; do not reject unknown fields with 422
+- accept the body as a free-form mapping (for example dict[str, str], or a model that allows extra fields) rather than a fixed set of fields, and store every extra property
+- GET /search returns 200 with a JSON object whose key is exactly "results", an array of matching products
+- a product matches when the query is a substring of its name or equals any of its property values; include each product's extra properties in its result object
+
+Clarification:
+- GET /search?query=... returns 200 with a JSON object {"results": [ ... ]}; the key is exactly "results" (plural), never "result", and results is an array of product objects
+- each product object is a JSON object (a dict) carrying name plus all of that product's extra properties; do not return a bare array and do not index a list with a string key
+- a product matches when the query is a substring of its name or equals any of its property values; return the matching product objects
+- when adding, keep each product's arbitrary extra string properties so they can be searched and returned
+
+Non-functional requirements:
+- the file is valid Python that imports and starts without raising
+- running the file launches the web server, listening on the configured port
+- every import names a package that is installed
+- every symbol used is imported or defined
+- each library is called the way its installed version expects
+
+Boot fix:
+- the file must import without a SyntaxError; close every parenthesis, bracket, and quote, and keep each statement on valid lines
+- inside an f-string do not reuse the same quote character that delimits it and do not place a backslash within the braces
+
+Boot fix:
+- to accept a product with a required name plus arbitrary extra string properties, use a plain dict[str, str] body, or a Pydantic model with model_config = ConfigDict(extra="allow"); do not define a field named __root__
+- on Pydantic v2 a field called __root__ raises "TypeError: To define root models, use pydantic.RootModel rather than a field called '__root__'" at import; only use pydantic.RootModel if you genuinely need a root model
+
+Boot fix:
+- do not define any class with a field named __root__; on Pydantic v2 that raises "TypeError: To define root models, use pydantic.RootModel rather than a field called '__root__'" at import
+- the simplest correct approach is to type the POST /add body as a plain dict, for example "async def add(payload: dict[str, str]):", and read name and the extra keys from that dict; avoid a Pydantic model for the free-form product entirely

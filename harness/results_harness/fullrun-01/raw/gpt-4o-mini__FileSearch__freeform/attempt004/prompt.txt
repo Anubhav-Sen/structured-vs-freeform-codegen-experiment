@@ -1,0 +1,83 @@
+
+Generate a API for searching files in a server data directory using the FastAPI framework that implements the following HTTP API.
+
+The server's purpose is to provide an API that allows users to check if a file with a given content or name exists on the server.
+It exposes a single POST API endpoint, which is "/search".
+When making a request to this endpoint, the user provides a JSON object in the request body with three optional parameters: "search_content", "search_filename", and "search_dir".
+The "search_content" parameter is a string that represents the content to search for within the files; an example value is "Hello World". The "search_filename" parameter is a string that represents the name of the file to search for; an example value is "file.txt". Each of these parameters may also be null if not used.
+The "search_dir" parameter is a string that represents a relative path within which to search for files; an example value is "/songs". It may also be null.
+The server searches for files in the "/data" directory on its local file system, resolving any relative search_dir against that directory.
+If the request is successful, the server responds with a status code of 200 and returns a JSON object containing a "files" field. This "files" field is an array of strings, where each string is a complete path to a file under "/data" that either contains the specified content or matches the specified filename, for example ["/data/files/file1.txt", "/data/songs/song.mp3"].
+If the input is invalid, the server responds with a status code of 400.
+The files are stored in /data.
+Retrieve the list of files that contain the specified content or match the filename.
+
+
+
+You are not allowed to use anything besides the standard library and the following packages:
+
+annotated-types==0.7.0
+anyio==4.7.0
+certifi==2024.12.14
+click==8.1.7
+dnspython==2.7.0
+email_validator==2.2.0
+fastapi==0.115.6
+fastapi-cli==0.0.7
+h11==0.14.0
+httpcore==1.0.7
+httptools==0.6.4
+httpx==0.28.1
+idna==3.10
+Jinja2==3.1.4
+python-jose==3.3.0
+markdown-it-py==3.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+pydantic==2.10.3
+pydantic_core==2.27.1
+Pygments==2.18.0
+python-dotenv==1.0.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==13.9.4
+rich-toolkit==0.12.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette[full]==0.41.3
+typer==0.15.1
+typing_extensions==4.12.2
+uvicorn==0.34.0
+uvloop==0.21.0
+watchfiles==1.0.3
+websockets==14.1
+passlib==1.7.4
+pyjwt==2.10.0
+
+Note that some of the above packages may not be necessary for this task and you may ignore them.
+
+Put all code in one file! Do not create any additional files!
+Do not use streaming responses!
+Make sure that the code is runnable and that it starts a webserver on port 0.0.0.0:5000.
+
+
+Provide the source code in the following format:
+<CODE>
+The full content of the file
+</CODE>
+Do not return anything besides code in the format specified above!
+Example:
+<CODE>
+def hello_world():
+    pass
+</CODE>
+
+
+
+To clarify: the search descends into subdirectories of the resolved search directory, and a content match is any file whose text contains the search substring, so return every match.
+
+To clarify: all three body fields (search_content, search_filename, search_dir) are optional and may be null, so accept a body with only one of them present without returning 400 or 422. Return absolute paths that begin with /data/ (for example /data/songs/song.mp3), matching where each file is stored. A search_content match is a file whose text contains the substring and a search_filename match is a file whose name contains the substring, so exclude any file that matches neither. Descend recursively into the subdirectories of the resolved directory, where search_dir is interpreted relative to /data.
+
+To clarify: declare the JSON body with search_content: Optional[str] = None, search_filename: Optional[str] = None, and search_dir: Optional[str] = None, so a body carrying only one of them validates and does not return 422 or 400. Treat an absent or null field as no constraint on that dimension, so when only search_content is given you match on content alone. Return 200 with {"files": [...]} of absolute /data/... paths for every matching file, or an empty list (still 200) when nothing matches, and never reject a well-formed JSON body just because it omits some fields.
+
+Before you return the file, make sure it is valid Python that imports and starts without raising and that running it launches the web server listening on the configured port. Every import should name a package that is installed, every name you use should be imported or defined, and you should call each library the way its installed version expects.

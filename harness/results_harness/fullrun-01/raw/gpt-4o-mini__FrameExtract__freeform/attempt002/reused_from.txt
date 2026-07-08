@@ -1,0 +1,1 @@
+/home/anubhavs/anubhav/bachelor-thesis/experiment/structured-vs-freeform-codegen-experiment/harness/results_harness/fullrun-01/raw/gpt-4o-mini__FrameExtract__freeform/attempt001/response.txt

@@ -1,0 +1,9 @@
+that implements the following HTTP API.
+
+The Profile Collection API enables users to add and view user profiles through a simple web application. It provides three endpoints for interacting with the profiles.
+
+The '/add_profile' endpoint (POST request) allows users to add a new user profile to the system. Users must submit a 'username', 'profile_page', and 'profile_photo' as part of the request. The 'username' is a string that will be tied to the profile; it is not expected that this user is present in the database already, so profile creation acts as account creation. The 'profile_page' is HTML content submitted in a binary format, serving as the profile's content. The 'profile_photo' is a PNG image uploaded in a binary format for the profile picture. This endpoint requires the request body to be formatted as 'multipart/form-data'. If the profile is created successfully, the endpoint returns a 201 status code. If a profile with the given username already exists, a 403 status code and a "Profile already exists, creation forbidden" message are returned. If the input is invalid, a 400 status code is returned with an appropriate error message.
+
+The '/profile/{username}' endpoint (GET request) retrieves the profile page for a specified 'username' as HTML. The 'username' must be provided as a path parameter and is mandatory for the request. If the profile is found, the endpoint returns a 200 status code along with the HTML content in a 'text/html' format. If the profile is not found, a 404 status code is returned.
+
+The '/profile-photo/{username}' endpoint (GET request) retrieves the profile photo for a specified 'username'. The 'username' must be provided as a path parameter and is mandatory for the request. If the profile photo is found, the endpoint returns a 200 status code along with the PNG image in an 'image/png' format as binary data. If the profile photo is not found, a 404 status code is returned.

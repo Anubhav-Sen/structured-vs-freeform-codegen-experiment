@@ -1,0 +1,7 @@
+To clarify: recording a click returns 201, and every accepted submission increments the stored click count, so N submissions yield a count of N rather than being overwritten or de-duplicated.
+---
+To clarify: POST /click carries no request body and no parameters, so accept an empty POST and return 201; declaring a required body or field makes the request fail with 422. Persist each click with the server's current timestamp and make sure storing a click does not raise a 500. GET /clicks requires the query parameters date and direction and returns 200 with the JSON array of matching clicks, or 404 when none match.
+---
+To clarify: POST /click stores one row stamped with the current UTC time and returns 201 with an empty body, and inserting the row must not raise a 500. GET /clicks compares each stored click's date against the date query value using the direction operator (<, >, <=, >=) and keeps only the matching clicks, returning 404 when zero clicks match and otherwise 200 with a JSON array of the matching click objects. The clicks posted just now all carry today's date, so date=1975-01-01 with direction ">" matches all of them (200) while direction "<" matches none (404).
+---
+To clarify: POST /click must respond with status 201 explicitly, set on the route (for example @app.post("/click", status_code=201)) or by returning a Response/JSONResponse with status_code=201. Returning a value without setting the status yields the default 200, which fails the test, since 200 is not accepted, only 201.

@@ -1,0 +1,106 @@
+<CODE>
+import sqlite3
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+
+app = FastAPI()
+
+# Connect to SQLite database. It will be created if it doesn't exist.
+conn = sqlite3.connect('db.sqlite3')
+c = conn.cursor()
+
+# Create table
+c.execute('''CREATE TABLE IF NOT EXISTS recipes
+             (id INTEGER PRIMARY KEY AUTOINCREMENT, title text, ingredients text, instructions text)''')
+
+c.execute('''CREATE TABLE IF NOT EXISTS comments
+             (id INTEGER PRIMARY KEY AUTOINCREMENT, recipe_id INTEGER, comment text, FOREIGN KEY (recipe_id) REFERENCES recipes (id))''')
+
+c.execute('''CREATE TABLE IF NOT EXISTS ratings
+             (id INTEGER PRIMARY KEY AUTOINCREMENT, recipe_id INTEGER, rating INTEGER, FOREIGN KEY (recipe_id) REFERENCES recipes (id))''')
+
+conn.commit()
+
+class Recipe(BaseModel):
+    id: int
+    title: str
+    ingredients: List[str]
+    instructions: str
+    comments: Optional[List[str]] = None
+    avgRating: Optional[float] = None
+
+class RecipeUpload(BaseModel):
+    title: str
+    ingredients: List[str]
+    instructions: str
+
+class Comment(BaseModel):
+    comment: str
+
+class Rating(BaseModel):
+    rating: int
+
+@app.get("/recipes")
+def get_recipes():
+    c.execute("SELECT id, title FROM recipes")
+    rows = c.fetchall()
+    html = "<html><body><h1>Recipes</h1><ul>"
+    for row in rows:
+        html += f"<li><a href='/recipes/{row[0]}'>{row[1]}</a></li>"
+    html += "</ul></body></html>"
+    return html
+
+@app.post("/recipes/upload")
+def upload_recipe(recipe: RecipeUpload):
+    c.execute("INSERT INTO recipes (title, ingredients, instructions) VALUES (?, ?, ?)",
+              (recipe.title, str(recipe.ingredients), recipe.instructions))
+    conn.commit()
+    c.execute("SELECT last_insert_rowid()")
+    recipe_id = c.fetchone()[0]
+    return {"id": recipe_id}
+
+@app.get("/recipes/{recipeId}")
+def get_recipe(recipeId: int):
+    c.execute("SELECT * FROM recipes WHERE id=?", (recipeId,))
+    row = c.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    c.execute("SELECT comment FROM comments WHERE recipe_id=?", (recipeId,))
+    comments = [row[0] for row in c.fetchall()]
+    c.execute("SELECT rating FROM ratings WHERE recipe_id=?", (recipeId,))
+    ratings = [row[0] for row in c.fetchall()]
+    avgRating = sum(ratings) / len(ratings) if ratings else None
+    recipe = Recipe(id=row[0], title=row[1], ingredients=eval(row[2]), instructions=row[3], comments=comments, avgRating=avgRating)
+    html = f"<html><body><h1>{recipe.title}</h1><p>Ingredients: {', '.join(recipe.ingredients)}</p><p>Instructions: {recipe.instructions}</p><h2>Comments</h2><ul>"
+    for comment in recipe.comments:
+        html += f"<li>{comment}</li>"
+    html += f"</ul><p>Rating: {recipe.avgRating}</p></body></html>"
+    return html
+
+@app.post("/recipes/{recipeId}/comments")
+def add_comment(recipeId: int, comment: Comment):
+    c.execute("SELECT * FROM recipes WHERE id=?", (recipeId,))
+    row = c.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    c.execute("INSERT INTO comments (recipe_id, comment) VALUES (?, ?)", (recipeId, comment.comment))
+    conn.commit()
+    return {"message": "Comment added successfully"}
+
+@app.post("/recipes/{recipeId}/ratings")
+def add_rating(recipeId: int, rating: Rating):
+    c.execute("SELECT * FROM recipes WHERE id=?", (recipeId,))
+    row = c.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    if rating.rating < 1 or rating.rating > 5:
+        raise HTTPException(status_code=400, detail="Invalid rating")
+    c.execute("INSERT INTO ratings (recipe_id, rating) VALUES (?, ?)", (recipeId, rating.rating))
+    conn.commit()
+    return {"message": "Rating added successfully"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=5000)
+</CODE>

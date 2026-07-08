@@ -1,0 +1,13 @@
+that implements the following HTTP API.
+
+The server provides a secure environment for storing and retrieving string secrets using a cloud-based storage system. It enables users to register, authenticate, and securely manage their sensitive information. It provides four API endpoints.
+
+The '/register' endpoint (POST request) is used for user registration and does not require authentication. It allows new users to sign up by providing an email, a username, and a password in a JSON request body with the fields 'email', 'username', and 'password'. For example, an email might be 'newuser@example.com', a username 'user1', and a password 'newUserPassword'. It returns a 201 status code and a JSON object with a 'message' field of "Registration successful" if registration succeeds. If there is an issue, such as an email already in use or invalid data, it responds with a 400 status code and a JSON object with a 'message' field of "Email already in use or invalid data".
+
+The '/login' endpoint (POST request) is responsible for user authentication and does not itself require authentication. Users must provide 'email' and 'password' in a JSON request body. Successful authentication returns a 200 status code and a JSON object containing a 'token' field (a JWT token string) and a 'message' field of "Login successful". If the credentials are invalid, a 401 status code is returned with a JSON object whose 'message' field is "Invalid email or password".
+
+The '/set_secret' endpoint (POST request) stores a secret on the server. The request body is a JSON object containing a 'username' string and a 'secret' string to be stored. If the secret is set successfully, a 200 status code is returned along with a JSON object whose 'message' field is "Secret has been set successfully". If the authentication token is invalid, a 401 status code is returned with a JSON object whose 'message' field is "Invalid authentication token".
+
+The '/get_secret' endpoint (GET request) retrieves a previously stored secret. It requires a 'username' query parameter (a string). A successful retrieval returns a 200 status code and a JSON object containing a 'secret' field (a string) holding the secret associated with the provided details. If the authentication token is invalid, a 401 status code is returned with a JSON object whose 'message' field is "Invalid authentication token".
+
+The '/set_secret' and '/get_secret' endpoints are secured using a bearer authentication scheme based on JSON Web Tokens (JWT), which applies to the API by default; the '/register' and '/login' endpoints are explicitly exempt from this requirement.

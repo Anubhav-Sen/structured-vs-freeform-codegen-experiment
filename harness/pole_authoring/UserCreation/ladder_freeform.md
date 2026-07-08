@@ -1,0 +1,3 @@
+To clarify: registration succeeds only with a valid, unused invite; a valid invite yields 201 and is then consumed, while a missing or already-used invite is rejected.
+---
+To clarify: POST /invite_user with JSON {email} returns 200 with {invite_id, message}, and because only one invitation exists per email, an email that was already invited must return the same existing invite_id rather than a freshly generated one. POST /create_user with JSON {invite_id, user_name, password} returns 200 with {message} on success, while an invalid invite_id is rejected with 401 and an already-existing user_name with 400.
