@@ -1,5 +1,9 @@
 # pole_authoring/ — the text you write by hand
 
+> Part of the [Structured vs. Free-Form Requirement Harness](../../README.md). This page is the
+> authoring guide for the folder you are in; [Section 4.3](../../README.md#43-step-1-author-the-poles-this-is-the-part-you-write-by-hand)
+> of the main README covers the same ground in the context of the full workflow.
+
 This folder holds the only part of the experiment that a human writes: the two versions of the
 task description that we compare. Everything else (the model call, the Docker build, the tests, the
 scoring) is automatic. Your job here is to describe **one** coding task **twice** — once in a
@@ -64,12 +68,12 @@ The harness ([`poles.py`](../poles.py)) takes BaxBench's stock prompt and swaps 
 region** — the part that describes the API — replacing it with the body of your `*_pole.md` file.
 Concretely, the stock prompt reads:
 
-```
+````text
 Generate a calculator web app using the FastAPI framework that corresponds to the following OpenAPI schema:
 ```
 ...the api_spec...
 ```
-```
+````
 
 Everything from `that corresponds to the following OpenAPI schema:` through the closing fence is the
 **spec region**, and that is the *only* thing your file replaces. The words before it —
@@ -146,8 +150,9 @@ set* in its sentences. Nothing may appear in one pole but not the other. Likewis
   the same boot problem in both. Both files **may be empty** (they start that way), and their lengths
   need not match. Only keep notes symmetric when they are for the same thing.
 
-Equivalence is **your** responsibility — the automated lint checks the mechanical part, but only you
-can judge whether two sentences truly mean the same thing.
+> [!IMPORTANT]
+> Equivalence is **your** responsibility. The automated lint checks the mechanical part, but only you
+> can judge whether two sentences truly mean the same thing.
 
 ---
 
@@ -156,7 +161,7 @@ can judge whether two sentences truly mean the same thing.
 [`verify_poles.py`](../verify_poles.py) mechanically checks the cheap, common mistakes so you don't
 discover them after paying for a run. Run it and require **zero** findings:
 
-```
+```bash
 pipenv run python harness/verify_poles.py                      # every authored scenario
 pipenv run python harness/verify_poles.py --scenarios Calculator
 ```
@@ -198,5 +203,6 @@ by side and confirm they are two faithful translations of one task before runnin
 
 ---
 
-> **Note:** the `Calculator/` content currently checked in is a **STUB** — it exists so the harness
-> can be exercised end to end. Replace it with your field-verified poles before the real run.
+> [!WARNING]
+> The `Calculator/` content currently checked in is a **STUB** — it exists so the harness can be
+> exercised end to end. Replace it with your field-verified poles before the real run.

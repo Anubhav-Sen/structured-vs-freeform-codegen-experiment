@@ -1,5 +1,14 @@
 # Notes on the pole_authoring content (fullrun-01)
 
+> Part of the [Structured vs. Free-Form Requirement Harness](../../README.md). This page records two
+> things about the authored content in this folder: how it was pruned after the full run, and how each
+> scenario's notes map onto what the three models actually did.
+
+**Contents:** [1. Post-hoc pruning of refinement notes](#1-post-hoc-pruning-of-refinement-notes) ·
+[2. Refinement notes vs. cell outcomes](#2-refinement-notes-vs-cell-outcomes-across-the-three-models)
+
+---
+
 ## 1. Post-hoc pruning of refinement notes
 
 The ladder and reminder note files in this folder were **pruned after fullrun-01 completed** to remove
@@ -13,6 +22,10 @@ RecommendationService, ShoppingCartService, UptimeService, ZipToTxt). The full p
 in a sibling backup directory `pole_authoring_backup_<timestamp>/`.
 
 ### Important for interpretation
+
+> [!IMPORTANT]
+> The uneven structured/freeform note counts you see in this folder are a **cleanup artifact**, not an
+> experimental asymmetry. Read the two points below before drawing any conclusion from them.
 
 - **The experiment ran with symmetric notes.** At run time every scenario had equal structured and
   freeform note counts. The now-uneven counts are an artifact of this cleanup, **not** evidence that the
